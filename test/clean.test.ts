@@ -27,6 +27,13 @@ const tagalog = [
   "Inuuna ko ang pag-aaral",
   "Ang pekeng balita ay delikado",
   "Kantahan tayo mamaya",
+  "Tumutulo ang bubong namin",
+  "Pukpukin mo ang pako",
+  "Pinikpik niya ang likod ko",
+  "Ang alibughang anak ay umuwi",
+  "Molestiya lang ang ingay sa labas",
+  "Umakyat kami sa tangga",
+  "Kunti na lang matatapos na",
   "Sobrang init ngayon sa Pampanga",
   "Hindi ako tanga sa math, kulang lang sa tulog",
 ];
@@ -52,6 +59,12 @@ const english = [
   "Computation and reputation matter",
   "Middlesex is in London",
   "She is a classic hoe-down dancer",
+  "He was kicking the ball",
+  "Wind speed is 40 mph",
+  "We did tai chi this morning",
+  "The fire retardant worked",
+  "My pussycat is sleeping",
+  "Poke me when you are free",
 ];
 
 describe("leaves everyday Tagalog alone", () => {

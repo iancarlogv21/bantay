@@ -1,5 +1,5 @@
 import { WILDCARD, normalizeWord } from "./normalize";
-import { words as defaultWords, type Category, type Entry, type Language } from "./words";
+import { PHILIPPINE, safe, words as defaultWords, type Category, type Entry, type Language } from "./words";
 
 export interface Options {
   languages?: Language[];
@@ -29,7 +29,17 @@ export interface Result {
 
 const ENDINGS = "(?:ka|mo|kayo|nyo|niyo|ng)?";
 const escape = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const letters = (w: string) => [...w].map((c) => (c === " " ? " " : `(?:${escape(c)}|${WILDCARD})+`)).join("");
+const SAME: Record<string, string[]> = { f: ["f", "ph"] };
+const SAME_PH: Record<string, string[]> = {
+  o: ["o", "u"], u: ["u", "o"], e: ["e", "i"], i: ["i", "e"], k: ["k", "c", "q"], c: ["c", "k"], p: ["p", "ph"], f: ["f", "ph", "p"],
+};
+
+function letters(word: string, language: Language, strict: boolean) {
+  const same = strict ? {} : PHILIPPINE.includes(language) ? SAME_PH : SAME;
+  return [...word]
+    .map((c) => (c === " " ? " " : `(?:${[...(same[c] ?? [c]).map(escape), WILDCARD].join("|")})+`))
+    .join("");
+}
 
 interface Rule extends Entry {
   pattern: RegExp;
@@ -39,8 +49,9 @@ interface Rule extends Entry {
 function toRule(entry: Entry): Rule {
   const anywhere = entry.word.startsWith("*");
   const exact = entry.word.startsWith("=");
-  const plain = anywhere || exact ? entry.word.slice(1) : entry.word;
-  const body = letters(plain);
+  const strict = entry.word.endsWith("!");
+  const plain = entry.word.slice(anywhere || exact ? 1 : 0, strict ? -1 : undefined);
+  const body = letters(plain, entry.language, strict);
   const pattern = anywhere ? new RegExp(body) : exact ? new RegExp(`^${body}${ENDINGS}$`) : new RegExp(`^${body}`);
   return { ...entry, pattern, phrase: plain.includes(" ") };
 }
@@ -82,6 +93,18 @@ function joinSpacedLetters(tokens: Token[]): Token[] {
   return out;
 }
 
+function joinShortWords(tokens: Token[]): Token[] {
+  const out: Token[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    for (let n = 2; n <= 4 && i + n <= tokens.length; n++) {
+      const run = tokens.slice(i, i + n);
+      if (run.some((t) => t.norm.length > 3) || run.every((t) => t.norm.length === 1)) break;
+      out.push({ norm: run.map((t) => t.norm).join(""), start: run[0]!.start, end: run[n - 1]!.end });
+    }
+  }
+  return out;
+}
+
 function readable(norm: string) {
   const hidden = norm.split(WILDCARD).length - 1;
   return hidden === 0 || (norm.length - hidden >= 2 && hidden <= norm.length - hidden);
@@ -97,7 +120,7 @@ export function createFilter(options: Options = {}) {
     .map(toRule);
   const single = rules.filter((r) => !r.phrase);
   const phrases = rules.filter((r) => r.phrase);
-  const allowed = new Set((options.allow ?? []).map(normalizeWord));
+  const allowed = new Set([...safe, ...(options.allow ?? [])].map(normalizeWord));
 
   function check(text: string): Result {
     const tokens = tokenize(text);
@@ -105,7 +128,7 @@ export function createFilter(options: Options = {}) {
     const add = (rule: Rule, start: number, end: number) =>
       found.push({ word: rule.word, language: rule.language, category: rule.category, text: text.slice(start, end), start, end });
 
-    for (const t of [...tokens, ...joinSpacedLetters(tokens)]) {
+    for (const t of [...tokens, ...joinSpacedLetters(tokens), ...joinShortWords(tokens)]) {
       if (allowed.has(t.norm) || !readable(t.norm)) continue;
       const rule = single.find((r) => r.pattern.test(t.norm));
       if (rule) add(rule, t.start, t.end);

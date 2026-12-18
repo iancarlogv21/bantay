@@ -1,17 +1,21 @@
 const LOOKALIKE: Record<string, string> = {
   "0": "o", "1": "i", "!": "i", "|": "i", "3": "e", "4": "a", "@": "a", "5": "s", "$": "s",
-  "7": "t", "8": "b", "9": "g", "+": "t", "€": "e", "£": "l",
+  "6": "g", "7": "t", "8": "b", "9": "g", "+": "t", "€": "e", "£": "l", "(": "c", "¢": "c", "ß": "ss",
+  "а": "a", "в": "b", "е": "e", "ё": "e", "и": "u", "к": "k", "м": "m", "н": "h", "о": "o", "п": "n", "р": "p",
+  "с": "c", "т": "t", "у": "y", "х": "x", "ѕ": "s", "і": "i", "ј": "j", "ԁ": "d", "ԛ": "q", "ԝ": "w", "ӏ": "l",
+  "α": "a", "β": "b", "γ": "y", "ε": "e", "η": "n", "ι": "i", "κ": "k", "μ": "u", "ν": "v", "ο": "o", "ρ": "p",
+  "σ": "o", "τ": "t", "υ": "u", "χ": "x", "ω": "w",
 };
 
 export const WILDCARD = "_";
 
 export function normalizeWord(word: string): string {
   return word
-    .toLowerCase()
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[0-9!|@$+€£]/g, (c) => LOOKALIKE[c] ?? c)
-    .replace(/[*#]/g, WILDCARD)
+    .toLowerCase()
+    .replace(/[̀-ͯ\p{Cf}]/gu, "")
+    .replace(/./gsu, (c) => LOOKALIKE[c] ?? c)
+    .replace(/[*#]|\p{Extended_Pictographic}/gu, WILDCARD)
     .replace(/(.)\1{3,}/g, "$1$1$1")
     .replace(/[^a-z_]/g, "");
 }

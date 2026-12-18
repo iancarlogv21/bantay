@@ -1,6 +1,11 @@
 // "word" matches as a prefix, "=word" only whole (plus -ka/-mo/-ng), "*word" anywhere.
+// A trailing "!" keeps the spelling strict: no o/u, e/i or k/c swaps.
 
-export type Language = "en" | "tl" | "ceb" | "ilo" | "pam";
+export type Language =
+  | "tl" | "ceb" | "ilo" | "pam" | "hil" | "war" | "bik" | "pag" | "cbk"
+  | "en" | "es" | "pt" | "fr" | "it" | "de" | "nl" | "id" | "hi" | "zh" | "ja" | "ko" | "vi" | "th" | "ar" | "ru" | "tr";
+
+export const PHILIPPINE: Language[] = ["tl", "ceb", "ilo", "pam", "hil", "war", "bik", "pag", "cbk"];
 export type Category = "swear" | "insult" | "sexual" | "slur" | "threat";
 
 export interface Entry {
@@ -11,14 +16,14 @@ export interface Entry {
 
 const groups: [Language, Category, string[]][] = [
   ["en", "swear", [
-    "fuck", "fck", "fuk", "fvck", "motherfuck", "*fuck", "phuck", "=phuk", "=fuq", "=fcuk", "=fker", "=fkn", "=mf", "=mofo",
+    "fuck", "fck", "fuk", "fvck", "motherfuck", "*fuck", "phuck", "=phuk", "=fuq", "=fcuk", "=fker", "=fkn", "=mofo",
     "=shit", "=shits", "=shitty", "=shithead", "=shite", "=sht", "bullshit", "dipshit", "horseshit",
     "=wtf", "=stfu", "=gtfo", "=omfg", "=ffs", "=bollocks",
   ]],
   ["en", "insult", [
     "bitch", "*bitch", "biatch", "=btch", "=biotch", "=ass", "asshole", "*asshole", "=arse", "arsehole", "asswipe", "asshat", "=fatass",
     "dumbass", "jackass", "bastard", "=dick", "=dicks", "dickhead", "=dik", "=dck", "douche", "=prick", "=twat", "wanker", "cunt",
-    "=idiot", "=idiots", "=moron", "=morons", "=imbecile", "retard", "=loser", "=incel",
+    "=idiot", "=idiots", "=moron", "=morons", "=imbecile", "=retard", "=retards", "=retarded", "=loser", "=incel",
     "=youre stupid", "=you are stupid", "=ur stupid", "=youre ugly", "=you are ugly", "=ur ugly",
   ]],
   ["en", "sexual", [
@@ -29,10 +34,10 @@ const groups: [Language, Category, string[]][] = [
     "=semen", "=sperm", "ejaculat", "=erection", "=boner", "threesome", "gangbang", "bukkake", "creampie", "deepthroat", "footjob",
     "rimjob", "=fap", "=fapping", "onlyfans", "xvideos", "=xnxx", "xhamster", "redtube", "youporn", "brazzers", "=nsfw", "=bdsm",
     "=bondage", "=fetish", "=kinky", "=stripper", "striptease", "=topless", "upskirt", "camgirl", "=sexting", "=suck my", "=send nudes",
-    "=rape", "=raped", "rapist", "molest", "pedophil", "paedophil", "=pedo", "=pedos", "incest", "bestiality",
+    "=rape", "=raped", "rapist", "=molest", "=molested", "=molester", "=molesting", "pedophil", "paedophil", "=pedo", "=pedos", "incest", "bestiality",
   ]],
   ["en", "slur", [
-    "nigga", "nigger", "=nigg", "=niggs", "=negro", "faggot", "=fag", "=fags", "=chink", "=chinks", "=gook", "=spic", "=kike",
+    "nigga", "nigger", "=nigg", "=niggs", "faggot", "=fag", "=fags", "=chink", "=chinks", "=gook", "=spic", "=kike",
     "=tranny", "=dyke", "=coon", "=beaner", "wetback", "raghead",
   ]],
   ["en", "threat", [
@@ -59,12 +64,12 @@ const groups: [Language, Category, string[]][] = [
     "=wala kang kwenta", "=wala kang silbi", "=wala kang utak", "=walang utak", "=stupid ka", "=ugly ka",
   ]],
   ["tl", "sexual", [
-    "pokpok", "*pokpok", "=burikat", "malandi", "haliparot", "=landi mo", "=kaladkarin", "kantot", "kantut", "*kantot", "*kantut",
+    "pokpok!", "=burikat", "malandi", "haliparot", "=landi mo", "=kaladkarin", "kantot", "kantut", "*kantot", "*kantut",
     "=kantutan", "kinantot", "kinantut", "kinakantot", "nakikipagkantutan", "=hindot", "*hindot", "=iyot", "=iyutan", "=jakol",
     "=jakulan", "=jakolin", "=jakulin", "nagjajakol", "nagjakol", "=salsal", "=nagsasalsal", "=magsalsal", "=chupa", "=tsupa",
     "=chupain", "=tsupain", "=chumupa", "=tsumupa", "=brotsa", "=brotsahin", "=jugjug", "=jugjugan", "=torjak", "=chukchakan",
-    "=laspag", "=nilaspag", "manyak", "=minanyak", "=libog", "malibog", "*libog", "kalibugan", "=libugan", "=malibugan", "=tite",
-    "=titi", "=titing", "=etits", "=burat", "=tarugo", "=etneb", "=uten", "=bayag", "=betlog", "=puke", "=puki", "=pekpek", "=kiki",
+    "=laspag", "=nilaspag", "manyak", "=minanyak", "=libog", "malibog", "kalibugan", "=libugan", "=malibugan", "=tite",
+    "=titi", "=titing", "=etits", "=burat", "=tarugo", "=etneb", "=uten", "=bayag", "=betlog", "=puke", "=puki", "=pekpek!", "=kiki",
     "=kepyas", "=kipay", "=bilat", "=tinggil", "=suso", "=utong", "=tamod", "=bulbul", "=bolbol", "=pwet", "=puwet", "=hubadera",
     "=maghubad ka", "=hubad ka", "=gahasa", "ginahasa", "gahasain",
   ]],
@@ -85,3 +90,7 @@ const groups: [Language, Category, string[]][] = [
 export const words: Entry[] = groups.flatMap(([language, category, list]) =>
   list.map((word) => ({ word, language, category }))
 );
+
+export const safe = [
+  "bubo", "bubong", "puto", "kunti", "konti", "tai", "tangga", "bayuot", "kicking", "pussycat", "pussycats", "poke", "pokes", "poked", "poking",
+];
