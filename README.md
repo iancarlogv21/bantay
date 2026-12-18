@@ -11,20 +11,20 @@ It is just as careful about what it leaves alone. "Gagawin", "bubong", "pukpok",
 
 ## Where to use it
 
-Anywhere people type text that other people will read:
+bantay is a library, not a service. You add it to your own website, app or bot, and it checks text that users write before other people see it.
 
-- **Chat and comments**: group chats, livestream chat, comment sections, forums
-- **Names**: usernames, display names, team or guild names, pet names in a game
-- **Marketplaces**: product titles, listings, reviews and seller messages
-- **School and work apps**: class boards, LMS discussions, feedback forms, HR surveys
-- **Games**: in-game chat, lobby names, custom text on items
-- **Bots**: Discord, Messenger or Telegram bots that warn or mute people
-- **Before AI**: check what users send to a chatbot, and what it sends back
-- **Moderation queues**: flag posts for a person to review instead of deleting them
+| Kind of app | What it checks | Example |
+|---|---|---|
+| Online store or marketplace | product reviews and listings | "Gago seller, scam!" is held for review before it goes live |
+| Chat or messaging app | messages | "putangina mo" is shown as "\*\*\*\*\*\*\*\*\* mo" |
+| Community, forum or social app | posts and comments | an abusive comment is flagged for a moderator |
+| Online game | usernames and in-game chat | the username "B0b0Ka" is rejected at sign-up |
+| School platform or LMS | discussion boards | insults on a class board are blocked before they are posted |
+| Delivery, ride or booking app | chat between customers and riders or hosts | abusive messages are blocked, and so are phone numbers like 0917 123 4567, keeping the conversation in the app |
+| Chat bot | messages in a server or group | the bot warns or mutes members who curse |
+| AI assistant | prompts from users | abusive input is answered with a fixed reply and never sent to the model, which also saves API cost |
 
-Chat and marketplace apps can also stop people from moving the deal off the app by finding phone numbers and emails (see [Phone numbers and emails](#phone-numbers-and-emails)).
-
-What you do with a match is up to you: block the message, mask the words, ask the user to edit it, or send it to a moderator.
+What happens after a match is your decision: reject the text, mask the words, ask the user to edit it, or send it to a moderator.
 
 ```ts
 // a form or API route
