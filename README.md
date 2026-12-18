@@ -1,5 +1,7 @@
 # bantay
 
+[![npm](https://img.shields.io/npm/v/bantay)](https://www.npmjs.com/package/bantay) [![size](https://img.shields.io/bundlephobia/minzip/bantay)](https://bundlephobia.com/package/bantay) [![license](https://img.shields.io/npm/l/bantay)](LICENSE)
+
 Profanity filter made in the Philippines, for apps used anywhere. It knows Tagalog and six more Philippine languages, seventeen languages from around the world, and the ways people type around filters: `g4go`, `p.a.k@n.t.0.t`, `pu ta`, `ph0ta`, `cantot`, `gaaagooo`, `tanginamo`, letters swapped for look-alikes from other alphabets, invisible characters and emoji.
 
 It is just as careful about what it leaves alone. "Gagawin", "bubong", "pukpok", "puto", "class", "keinginan", "merdeka" and "Phuket" are not flagged. Every word in the list has been run against word lists of English, Tagalog, Spanish, Portuguese, French, Italian, German, Dutch, Indonesian, Malay, Russian, Korean, Chinese, Thai, Arabic, Turkish and Vietnamese, and the tests hold it to that.
