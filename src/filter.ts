@@ -17,6 +17,11 @@ export interface Match {
   end: number;
 }
 
+export interface CensorOptions {
+  mask?: string;
+  keepFirst?: boolean;
+}
+
 export interface Result {
   clean: boolean;
   matches: Match[];
@@ -118,8 +123,20 @@ export function createFilter(options: Options = {}) {
     return { clean: matches.length === 0, matches };
   }
 
+  function censor(text: string, { mask = "*", keepFirst = false }: CensorOptions = {}): string {
+    let out = "";
+    let at = 0;
+    for (const m of check(text).matches) {
+      const hidden = m.text.replace(/\S/g, (c, i: number) => (keepFirst && i === 0 ? c : mask));
+      out += text.slice(at, m.start) + hidden;
+      at = m.end;
+    }
+    return out + text.slice(at);
+  }
+
   return {
     check,
+    censor,
     isClean: (text: string) => check(text).clean,
   };
 }

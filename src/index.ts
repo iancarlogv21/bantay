@@ -1,6 +1,6 @@
-import { createFilter, type Options, type Result } from "./filter";
+import { createFilter, type CensorOptions, type Options, type Result } from "./filter";
 
-export { createFilter, type Match, type Options, type Result } from "./filter";
+export { createFilter, type CensorOptions, type Match, type Options, type Result } from "./filter";
 export { normalizeWord } from "./normalize";
 export { words, type Category, type Entry, type Language } from "./words";
 
@@ -13,4 +13,9 @@ export function check(text: string, options?: Options): Result {
 
 export function isClean(text: string, options?: Options): boolean {
   return pick(options).isClean(text);
+}
+
+export function censor(text: string, options?: Options & CensorOptions): string {
+  const { mask, keepFirst, ...filter } = options ?? {};
+  return pick(Object.keys(filter).length ? filter : undefined).censor(text, { mask, keepFirst });
 }
