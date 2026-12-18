@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { check } from "../src";
 
-// Everyday sentences with words that look like bad ones. None of them may be flagged.
 const tagalog = [
   "Gagawin ko bukas ang assignment",
   "Ginagawa pa namin ang capstone",
@@ -29,7 +28,7 @@ const tagalog = [
   "Ang pekeng balita ay delikado",
   "Kantahan tayo mamaya",
   "Sobrang init ngayon sa Pampanga",
-  "Hindi ako tanga sa math, kulang lang sa tulog", // the word is there on purpose: see the next test
+  "Hindi ako tanga sa math, kulang lang sa tulog",
 ];
 
 const bisaya = [
@@ -75,7 +74,7 @@ describe("still finds the word in a clean-looking sentence", () => {
 
 describe("words with two meanings", () => {
   it("can be allowed by an app that needs them", () => {
-    const text = "Ang suso ay mabagal gumapang"; // snail, not the body part
+    const text = "Ang suso ay mabagal gumapang";
     expect(check(text).clean).toBe(false);
     expect(check(text, { allow: ["suso"] }).clean).toBe(true);
   });

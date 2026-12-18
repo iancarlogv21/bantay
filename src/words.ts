@@ -1,9 +1,4 @@
-// The word list. How an entry is written decides how it matches:
-//   "putang"   a root: also catches its longer forms ("putangina", "putangena")
-//   "=gago"    exact: only the word itself, or with a Tagalog ending stuck on ("gagoka", "gagomo").
-//              Short and risky words are exact, so "gaga" never blocks "gagawin"
-//   "*kantot"  anywhere: even glued inside another word ("whatthefuck", "kinantotan")
-// Spaces are for phrases ("=hayop ka"); a phrase is matched across words.
+// "word" matches as a prefix, "=word" only whole (plus -ka/-mo/-ng), "*word" anywhere.
 
 export type Language = "en" | "tl" | "ceb" | "ilo" | "pam";
 export type Category = "swear" | "insult" | "sexual" | "slur" | "threat";
@@ -15,7 +10,6 @@ export interface Entry {
 }
 
 const groups: [Language, Category, string[]][] = [
-  // ---------- English ----------
   ["en", "swear", [
     "fuck", "fck", "fuk", "fvck", "motherfuck", "*fuck", "phuck", "=phuk", "=fuq", "=fcuk", "=fker", "=fkn", "=mf", "=mofo",
     "=shit", "=shits", "=shitty", "=shithead", "=shite", "=sht", "bullshit", "dipshit", "horseshit",
@@ -45,8 +39,6 @@ const groups: [Language, Category, string[]][] = [
     "=kys", "=kill yourself", "=kill urself", "=kill your self", "=go die", "=i will kill you", "=ill kill you", "=neck yourself",
     "=hang yourself",
   ]],
-
-  // ---------- Tagalog / Filipino ----------
   ["tl", "swear", [
     "putang", "=puta", "=putah", "=pota", "=potah", "=puta ka", "=amputa", "=putragis", "*tangina", "=tanginamo", "=tanginamoka",
     "=tanginang", "=tang ina", "=taena", "=tangena", "=tngina", "=tngnamo", "=tangna", "=tangnang", "=tngna", "=tngnmo", "=ptngina",
@@ -80,19 +72,13 @@ const groups: [Language, Category, string[]][] = [
     "=mamatay ka", "=mamatay ka na", "=mamatay ka na sana", "=magpakamatay ka", "=magpakamatay ka na", "=patayin kita",
     "=papatayin kita", "=sasaksakin kita",
   ]],
-
-  // ---------- Bisaya / Cebuano ----------
   ["ceb", "swear", [
     "=yawa", "=yawaa", "=yawaon", "=pisting yawa", "=pisti", "=piste", "=giatay", "=giatay ka", "=atay ka", "=animal ka", "=animala",
     "=bilatsina", "=bilat sa",
   ]],
   ["ceb", "insult", ["=buang", "=boang", "=amaw", "=bugo ka", "=bogo ka", "=bayot"]],
   ["ceb", "sexual", ["=bilatan", "=oten", "=otin", "=lubot", "=iyuta", "=iyoton", "=iyuton", "=kaiyot", "=pisot"]],
-
-  // ---------- Ilocano ----------
   ["ilo", "swear", ["=ukinam", "=ukinnam", "=ukininam", "=ukinana", "=okinam", "=okinnam", "=okininam", "=okinana"]],
-
-  // ---------- Kapampangan ----------
   ["pam", "insult", ["=murit ka", "=mulala ka"]],
 ];
 

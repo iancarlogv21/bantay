@@ -2,24 +2,17 @@ import { WILDCARD, normalizeWord } from "./normalize";
 import { words as defaultWords, type Category, type Entry, type Language } from "./words";
 
 export interface Options {
-  /** Only these languages (default: all). */
   languages?: Language[];
-  /** Only these kinds of words (default: all). */
   categories?: Category[];
-  /** Words never to flag, written plainly ("suso" if your app talks about snails). */
   allow?: string[];
-  /** More words, written like the built-in list ("=bwiset", "kupal"). */
   add?: (string | Entry)[];
 }
 
 export interface Match {
-  /** The entry that matched, as written in the list ("=gago", "putang"). */
   word: string;
   language: Language;
   category: Category;
-  /** The text as typed ("G4G0KA"). */
   text: string;
-  /** Where it is in the original text: text.slice(start, end). */
   start: number;
   end: number;
 }
@@ -29,10 +22,8 @@ export interface Result {
   matches: Match[];
 }
 
-// Tagalog endings people glue to a word: "gagoka", "bobomo", "tangang"
 const ENDINGS = "(?:ka|mo|kayo|nyo|niyo|ng)?";
 const escape = (c: string) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-// Each letter may repeat ("gaggo") or be hidden behind a "*" ("g*go")
 const letters = (w: string) => [...w].map((c) => (c === " " ? " " : `(?:${escape(c)}|${WILDCARD})+`)).join("");
 
 interface Rule extends Entry {
@@ -55,7 +46,6 @@ interface Token {
   end: number;
 }
 
-// Punctuation around a word is not part of it ("gago!", "(puta)"); "$" and "@" can be letters
 const EDGES = /^[.,!?;:"'`()[\]{}<>~\-_…]+|[.,!?;:"'`()[\]{}<>~\-_…]+$/g;
 
 function tokenize(text: string): Token[] {
@@ -72,7 +62,6 @@ function tokenize(text: string): Token[] {
   return tokens;
 }
 
-/** Single letters typed apart ("p u t a") become one word again. */
 function joinSpacedLetters(tokens: Token[]): Token[] {
   const out: Token[] = [];
   let run: Token[] = [];
@@ -88,7 +77,6 @@ function joinSpacedLetters(tokens: Token[]): Token[] {
   return out;
 }
 
-/** A word mostly made of "*" is not judged: "***" could be anything. */
 function readable(norm: string) {
   const hidden = norm.split(WILDCARD).length - 1;
   return hidden === 0 || (norm.length - hidden >= 2 && hidden <= norm.length - hidden);
@@ -136,7 +124,6 @@ export function createFilter(options: Options = {}) {
   };
 }
 
-/** One match per place: a longer match wins over the ones inside it. */
 function dropInside(matches: Match[]): Match[] {
   const sorted = [...matches].sort((a, b) => a.start - b.start || b.end - a.end);
   const out: Match[] = [];
