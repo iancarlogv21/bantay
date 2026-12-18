@@ -2,6 +2,8 @@
 
 [![npm](https://img.shields.io/npm/v/bantay)](https://www.npmjs.com/package/bantay) [![size](https://img.shields.io/bundlephobia/minzip/bantay)](https://bundlephobia.com/package/bantay) [![license](https://img.shields.io/npm/l/bantay)](LICENSE)
 
+**[Try it in your browser →](https://iancarlogv21.github.io/bantay/)**
+
 A profanity filter for apps with Filipino users, and for apps used anywhere. bantay checks text that people type, such as chat messages, comments, usernames and reviews, and finds offensive words in Tagalog, Cebuano and five more Philippine languages, plus 17 languages from around the world.
 
 People rarely type bad words plainly. bantay reads past the usual tricks: numbers and symbols in place of letters, dots and spaces between letters, stretched letters, spelling swaps common in Filipino typing, look-alike letters from other alphabets, and hidden characters. It is just as careful about what it leaves alone, so everyday words that contain a bad word inside them are not flagged.
