@@ -1,7 +1,7 @@
 {
   "name": "bantay",
   "version": "0.1.0",
-  "description": "Profanity filter for chats, comments, usernames and reviews. Tagalog, Bisaya and 22 more languages, including altered spellings like g4go and p.a.k@n.t.0.t.",
+  "description": "Profanity filter for Filipino and global apps. Supports Tagalog, Cebuano and 22 more languages, and catches misspellings, number and symbol swaps, and look-alike characters. Zero dependencies.",
   "keywords": [
     "profanity",
     "filter",
