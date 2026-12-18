@@ -1,10 +1,10 @@
 # bantay
 
-Profanity filter for apps used by Filipinos. It knows Tagalog, Bisaya, Ilocano, Kapampangan and English, and the ways people type around filters: `g4go`, `p*ta`, `p u t a`, `gaaagooo`, `gagoka`, `tanginamo`.
+Profanity filter made in the Philippines, for apps used anywhere. It knows Tagalog and six more Philippine languages, seventeen languages from around the world, and the ways people type around filters: `g4go`, `p.a.k@n.t.0.t`, `pu ta`, `ph0ta`, `cantot`, `gaaagooo`, `tanginamo`, letters swapped for look-alikes from other alphabets, invisible characters and emoji.
 
-It is just as careful about what it leaves alone. "Gagawin", "titingnan", "puto", "bobotante", "class" and "computation" are not flagged, and the tests hold it to that.
+It is just as careful about what it leaves alone. "Gagawin", "bubong", "pukpok", "puto", "class", "keinginan", "merdeka" and "Phuket" are not flagged. Every word in the list has been run against word lists of English, Tagalog, Spanish, Portuguese, French, Italian, German, Dutch, Indonesian, Malay, Russian, Korean, Chinese, Thai, Arabic, Turkish and Vietnamese, and the tests hold it to that.
 
-- No dependencies, 6 kB
+- No dependencies, small enough for the browser
 - Tells you where each word is, what language it is in and what kind it is
 - Works in the browser, Node, Bun, Deno and React Native
 - Typed, ESM and CommonJS
@@ -54,13 +54,25 @@ filter.check(text);
 filter.censor(text, { mask: "•" });
 ```
 
-| Languages | |
-|---|---|
-| `tl` | Tagalog / Filipino |
-| `ceb` | Bisaya / Cebuano |
-| `ilo` | Ilocano |
-| `pam` | Kapampangan |
-| `en` | English |
+| Philippines | | World | |
+|---|---|---|---|
+| `tl` | Tagalog / Filipino | `en` | English |
+| `ceb` | Bisaya / Cebuano | `es` | Spanish |
+| `ilo` | Ilocano | `pt` | Portuguese |
+| `pam` | Kapampangan | `fr` | French |
+| `hil` | Hiligaynon / Ilonggo | `it` | Italian |
+| `bik` | Bikol | `de` | German |
+| `cbk` | Chavacano | `nl` | Dutch |
+| | | `id` | Indonesian / Malay |
+| | | `hi` | Hindi (romanized) |
+| | | `tr` | Turkish |
+| | | `vi` | Vietnamese |
+| | | `zh` | Chinese, characters and pinyin |
+| | | `ja` | Japanese |
+| | | `ko` | Korean, Hangul and romanized |
+| | | `th` | Thai |
+| | | `ar` | Arabic |
+| | | `ru` | Russian |
 
 | Categories | |
 |---|---|
@@ -80,9 +92,20 @@ The list is in [`src/words.ts`](src/words.ts). An entry is matched one of three 
 | `=gago` | only the whole word, also with -ka, -mo, -kayo, -nyo, -ng | gago, gagoka, gagong |
 | `*kantot` | anywhere, even inside another word | kinantotan |
 
-Short words that are part of everyday ones are always `=`, so `=gaga` never catches "gagawin". Phrases are written with spaces (`=hayop ka`) and matched across words.
+Short words that are part of everyday ones are always `=`, so `=gaga` never catches "gagawin". Phrases are written with spaces (`=hayop ka`) and matched across words. The -ka, -mo endings only apply to Philippine languages.
 
-Before matching, each word is lowercased, accents are dropped, numbers and symbols that stand for letters are read as letters (`4` → a, `0` → o, `@` → a, `$` → s), `*` and `#` count as one hidden letter, and long repeats are cut short.
+Before matching, each word is cleaned up:
+
+- lowercased, accents dropped, and full-width or styled letters (`ＧＡＧＯ`, `𝐠𝐚𝐠𝐨`) read as plain ones
+- numbers and symbols that stand for letters are read as letters: `4` a, `0` o, `1` i, `3` e, `6` g, `@` a, `$` s
+- Cyrillic and Greek look-alikes mixed into a Latin word are read as Latin (`gаgo` with a Cyrillic а)
+- invisible characters are dropped; `*`, `#` and emoji count as one hidden letter
+- dots and dashes inside a word are dropped (`p.u.t.a`), and long repeats are cut short
+- letters typed apart are joined (`p u t a`), and so are short pieces of a word (`pu ta`, `ga go ka`)
+
+Philippine words also match common spelling swaps: o and u (`pota`, `puta`), e and i, k and c (`cantot`), and ph for p or f (`phuta`). A word ending in `!` in the list is kept strict, for words where a swap would hit a clean one (`=pekpek!` must not catch "pikpik").
+
+Words in Chinese, Japanese and Thai are found anywhere in the text, even with spaces or symbols between the characters (`傻 逼`). Korean, Arabic and Russian words are found at the start of a word.
 
 ## Phone numbers and emails
 
@@ -100,11 +123,18 @@ It finds PH mobile numbers in any common format (`0917…`, `+63 917…`, with s
 
 ## Limits
 
+Some words are bad in one language and clean in another. These are flagged by default; allow them if your users need them:
+
+- `tanga` is a thong in Portuguese
+- `gaga` also catches Lady Gaga
+- `suso` is a snail in Tagalog
+- `puke` is to vomit in English
+
 A word list can't read intent. "Gago" between friends and "gago" in an argument look the same, and new spellings keep coming. Use this as a first check, let people report what it misses, and add words with `add`.
 
 ## Contributing
 
-Missing a word, or flagging one that is fine? Open an issue or a pull request with the word, the language, and an example sentence. For a word that is fine, add the sentence to `test/clean.test.ts`.
+Missing a word, or flagging one that is fine? Open an issue or a pull request with the word, the language, and an example sentence. For a word that is fine, add the sentence to `test/clean.test.ts`. Native speakers of the regional languages are especially welcome: Waray, Pangasinan, Maranao, Tausug and others are not covered yet.
 
 ```sh
 npm install
