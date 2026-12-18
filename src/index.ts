@@ -2,7 +2,7 @@ import { createFilter, type CensorOptions, type Options, type Result } from "./f
 
 export { createFilter, type CensorOptions, type Match, type Options, type Result } from "./filter";
 export { normalizeWord } from "./normalize";
-export { words, type Category, type Entry, type Language } from "./words";
+export { scriptWords, words, type Category, type Entry, type Language } from "./words";
 
 const shared = createFilter();
 const pick = (options?: Options) => (options ? createFilter(options) : shared);

@@ -1,5 +1,5 @@
-import { WILDCARD, normalizeWord } from "./normalize";
-import { PHILIPPINE, safe, words as defaultWords, type Category, type Entry, type Language } from "./words";
+import { WILDCARD, isAccented, normalizeWord } from "./normalize";
+import { PHILIPPINE, safe, scriptWords, words as defaultWords, type Category, type Entry, type Language } from "./words";
 
 export interface Options {
   languages?: Language[];
@@ -44,6 +44,7 @@ function letters(word: string, language: Language, strict: boolean) {
 interface Rule extends Entry {
   pattern: RegExp;
   phrase: boolean;
+  short: boolean;
 }
 
 function toRule(entry: Entry): Rule {
@@ -52,14 +53,17 @@ function toRule(entry: Entry): Rule {
   const strict = entry.word.endsWith("!");
   const plain = entry.word.slice(anywhere || exact ? 1 : 0, strict ? -1 : undefined);
   const body = letters(plain, entry.language, strict);
-  const pattern = anywhere ? new RegExp(body) : exact ? new RegExp(`^${body}${ENDINGS}$`) : new RegExp(`^${body}`);
-  return { ...entry, pattern, phrase: plain.includes(" ") };
+  const endings = PHILIPPINE.includes(entry.language) ? ENDINGS : "";
+  const pattern = anywhere ? new RegExp(body) : exact ? new RegExp(`^${body}${endings}$`) : new RegExp(`^${body}`);
+  const short = exact && plain.length <= 4 && !PHILIPPINE.includes(entry.language) && entry.language !== "vi";
+  return { ...entry, pattern, phrase: plain.includes(" "), short };
 }
 
 interface Token {
   norm: string;
   start: number;
   end: number;
+  accented?: boolean;
 }
 
 const EDGES = /^[.,!?;:"'`()[\]{}<>~\-_…]+|[.,!?;:"'`()[\]{}<>~\-_…]+$/g;
@@ -73,7 +77,7 @@ function tokenize(text: string): Token[] {
     const norm = normalizeWord(core);
     if (!norm) continue;
     const start = m.index + lead;
-    tokens.push({ norm, start, end: start + core.length });
+    tokens.push({ norm, start, end: start + core.length, accented: isAccented(core) });
   }
   return tokens;
 }
@@ -105,6 +109,24 @@ function joinShortWords(tokens: Token[]): Token[] {
   return out;
 }
 
+const SPACELESS: Language[] = ["zh", "ja", "th"];
+const IGNORED = /[\s\p{P}\p{S}\p{Cf}]/u;
+
+function compact(text: string) {
+  let chars = "";
+  const at: number[] = [];
+  let i = 0;
+  for (const c of text) {
+    const n = c.normalize("NFKC").toLowerCase();
+    if (!IGNORED.test(c)) {
+      chars += n;
+      for (let k = 0; k < n.length; k++) at.push(i);
+    }
+    i += c.length;
+  }
+  return { chars, at };
+}
+
 function readable(norm: string) {
   const hidden = norm.split(WILDCARD).length - 1;
   return hidden === 0 || (norm.length - hidden >= 2 && hidden <= norm.length - hidden);
@@ -118,6 +140,9 @@ export function createFilter(options: Options = {}) {
     .filter((e) => !options.languages || options.languages.includes(e.language))
     .filter((e) => !options.categories || options.categories.includes(e.category))
     .map(toRule);
+  const script = scriptWords
+    .filter((e) => !options.languages || options.languages.includes(e.language))
+    .filter((e) => !options.categories || options.categories.includes(e.category));
   const single = rules.filter((r) => !r.phrase);
   const phrases = rules.filter((r) => r.phrase);
   const allowed = new Set([...safe, ...(options.allow ?? [])].map(normalizeWord));
@@ -130,7 +155,7 @@ export function createFilter(options: Options = {}) {
 
     for (const t of [...tokens, ...joinSpacedLetters(tokens), ...joinShortWords(tokens)]) {
       if (allowed.has(t.norm) || !readable(t.norm)) continue;
-      const rule = single.find((r) => r.pattern.test(t.norm));
+      const rule = single.find((r) => !(t.accented && r.short) && r.pattern.test(t.norm));
       if (rule) add(rule, t.start, t.end);
     }
     for (let i = 0; i < tokens.length; i++) {
@@ -140,6 +165,20 @@ export function createFilter(options: Options = {}) {
         if (allowed.has(joined)) continue;
         const rule = phrases.find((r) => r.pattern.test(joined));
         if (rule) add(rule, run[0]!.start, run[n - 1]!.end);
+      }
+    }
+    if (script.length && /[^\u0000-\u024f]/.test(text)) {
+      const { chars, at } = compact(text);
+      for (const e of script) {
+        const word = e.word.normalize("NFKC").toLowerCase().replace(/\s/g, "");
+        for (let from = chars.indexOf(word); from !== -1; from = chars.indexOf(word, from + 1)) {
+          const startsWord = from === 0 || IGNORED.test(text[at[from]! - 1] ?? " ");
+          if (!SPACELESS.includes(e.language) && !startsWord) continue;
+          const start = at[from]!;
+          const last = at[from + word.length - 1]!;
+          const end = last + (text.codePointAt(last)! > 0xffff ? 2 : 1);
+          found.push({ word: e.word, language: e.language, category: e.category, text: text.slice(start, end), start, end });
+        }
       }
     }
     const matches = dropInside(found);

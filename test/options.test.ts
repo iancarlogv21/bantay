@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { check, createFilter, isClean, words } from "../src";
+import { check, createFilter, isClean, scriptWords, words } from "../src";
 
 describe("options", () => {
   it("checks only the chosen languages", () => {
@@ -41,6 +41,9 @@ describe("word list", () => {
   });
 
   it("covers every language", () => {
-    expect(new Set(words.map((w) => w.language))).toEqual(new Set(["en", "tl", "ceb", "ilo", "pam"]));
+    const languages = new Set([...words, ...scriptWords].map((w) => w.language));
+    expect([...languages].sort()).toEqual(
+      ["ar", "bik", "cbk", "ceb", "de", "en", "es", "fr", "hi", "hil", "id", "ilo", "it", "ja", "ko", "nl", "pam", "pt", "ru", "th", "tl", "tr", "vi", "zh"]
+    );
   });
 });
