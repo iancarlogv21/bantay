@@ -9,6 +9,41 @@ It is just as careful about what it leaves alone. "Gagawin", "bubong", "pukpok",
 - Works in the browser, Node, Bun, Deno and React Native
 - Typed, ESM and CommonJS
 
+## Where to use it
+
+Anywhere people type text that other people will read:
+
+- **Chat and comments**: group chats, livestream chat, comment sections, forums
+- **Names**: usernames, display names, team or guild names, pet names in a game
+- **Marketplaces**: product titles, listings, reviews and seller messages
+- **School and work apps**: class boards, LMS discussions, feedback forms, HR surveys
+- **Games**: in-game chat, lobby names, custom text on items
+- **Bots**: Discord, Messenger or Telegram bots that warn or mute people
+- **Before AI**: check what users send to a chatbot, and what it sends back
+- **Moderation queues**: flag posts for a person to review instead of deleting them
+
+Chat and marketplace apps can also stop people from moving the deal off the app by finding phone numbers and emails (see [Phone numbers and emails](#phone-numbers-and-emails)).
+
+What you do with a match is up to you: block the message, mask the words, ask the user to edit it, or send it to a moderator.
+
+```ts
+// a form or API route
+if (!isClean(body.username)) {
+  return Response.json({ error: "Pick another name." }, { status: 400 });
+}
+
+// a chat message: mask instead of blocking
+const shown = censor(message);
+
+// a review: save it but hold it for a moderator
+const { matches } = check(review);
+const status = matches.some(m => m.category === "slur" || m.category === "threat")
+  ? "hidden"
+  : matches.length ? "review" : "live";
+```
+
+Run it on the server for anything that matters. A check in the browser is fine for quick feedback while typing, but people can skip it.
+
 ## Install
 
 ```sh
