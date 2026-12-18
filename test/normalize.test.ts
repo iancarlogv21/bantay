@@ -15,9 +15,14 @@ describe("normalizeWord", () => {
   });
 
   it("drops symbols put inside a word", () => {
-    expect(normalizeWord("p*ta")).toBe("pta");
     expect(normalizeWord("f.u.c.k")).toBe("fuck");
     expect(normalizeWord("ta-ngi-na")).toBe("tangina");
+  });
+
+  it("keeps * and # as one hidden letter each", () => {
+    expect(normalizeWord("p*ta")).toBe("p_ta");
+    expect(normalizeWord("f**k")).toBe("f__k");
+    expect(normalizeWord("sh#t")).toBe("sh_t");
   });
 
   it("cuts long repeats to three letters", () => {
