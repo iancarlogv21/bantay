@@ -19,3 +19,5 @@ export function censor(text: string, options?: Options & CensorOptions): string 
   const { mask, keepFirst, ...filter } = options ?? {};
   return pick(Object.keys(filter).length ? filter : undefined).censor(text, { mask, keepFirst });
 }
+
+export { findContacts, hasContact, type Contact } from "./contact";
