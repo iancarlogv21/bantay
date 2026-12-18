@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bantay: profanity filter for Tagalog, Cebuano and 22 more languages</title>
+<meta name="description" content="Try bantay in your browser: a free profanity filter for Tagalog, Cebuano and 22 more languages that also catches altered spellings.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M9 11h14M9 16h9M9 21h11' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdfdfd; --fg: #18181b; --t2: #52525b; --t3: #8a8a93; --ln: #e4e4e7; --l2: #f4f4f5; --card: #fff;
+    --mark: #18181b; --mark-fg: #fff; --dot: #d4d4d8;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111113; --fg: #ececee; --t2: #a1a1aa; --t3: #71717a; --ln: #27272a; --l2: #1c1c1f; --card: #161618;
+      --mark: #ececee; --mark-fg: #111113; --dot: #2a2a2e;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg) radial-gradient(var(--dot) 1px, transparent 1.3px) 0 0 / 22px 22px fixed;
+    color: var(--fg); font: 400 16px/1.55 "Schibsted Grotesk", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--mark); color: var(--mark-fg); }
+  a { color: inherit; }
+  main { max-width: 760px; margin: 0 auto; padding: 0 22px 72px; }
+  code, .mono { font-family: "Geist Mono", ui-monospace, monospace; }
+
+  header { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  header b { font-weight: 600; letter-spacing: -.02em; }
+  header nav { display: flex; gap: 18px; font-size: 14.5px; color: var(--t2); }
+  header nav a { text-decoration: none; transition: color .2s; }
+  header nav a:hover { color: var(--fg); }
+
+  .intro { padding: 56px 0 30px; }
+  h1 { font-size: clamp(38px, 7vw, 58px); font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+  .intro p { margin-top: 18px; max-width: 560px; font-size: 18px; color: var(--t2); }
+  .install {
+    display: inline-flex; align-items: center; gap: 12px; margin-top: 24px; padding: 9px 9px 9px 16px;
+    border: 1px solid var(--ln); border-radius: 12px; background: var(--card); font-size: 14px;
+  }
+  .install code::before { content: "$ "; color: var(--t3); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .copy {
+    border: 1px solid var(--ln); background: var(--l2); border-radius: 8px; padding: 4px 10px; font-size: 13px;
+    transition: background .2s;
+  }
+  .copy:hover { background: var(--ln); }
+
+  .box { border: 1px solid var(--ln); border-radius: 18px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .03), 0 12px 32px -18px rgb(0 0 0 / .14); overflow: hidden; }
+  textarea {
+    display: block; width: 100%; min-height: 128px; resize: vertical; border: 0; outline: 0; background: transparent;
+    color: var(--fg); font: 400 19px/1.5 "Schibsted Grotesk", system-ui, sans-serif; padding: 22px 22px 10px;
+  }
+  textarea::placeholder { color: var(--t3); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 22px 16px; font-size: 14px; color: var(--t2); }
+  .tools label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; }
+  .tools input { accent-color: var(--fg); width: 15px; height: 15px; }
+  .tools .count { margin-left: auto; color: var(--t3); }
+
+  .result { border-top: 1px solid var(--ln); padding: 20px 22px 22px; }
+  .verdict { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .verdict i { width: 8px; height: 8px; border-radius: 50%; background: var(--t3); }
+  .verdict.bad i { background: var(--fg); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fg) 12%, transparent); }
+  .verdict span { color: var(--t3); font-weight: 400; }
+  .shown { margin-top: 12px; font-size: 19px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 30px; }
+  .shown mark { background: var(--mark); color: var(--mark-fg); border-radius: 5px; padding: 0 4px; margin: 0 1px; }
+  .shown mark.contact { background: transparent; color: var(--fg); outline: 1.5px dashed var(--t3); outline-offset: 1px; }
+  .shown .empty { color: var(--t3); }
+  .masked { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--ln); font-size: 15px; color: var(--t2); overflow-wrap: anywhere; }
+  .masked b { font-weight: 500; color: var(--t3); margin-right: 8px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+  th { text-align: left; font-weight: 500; color: var(--t3); padding: 0 0 8px; }
+  td { padding: 9px 0; border-top: 1px solid var(--ln); }
+  td:first-child { font-weight: 500; }
+  td .mono { font-size: 12.5px; color: var(--t3); }
+
+
+  section { margin-top: 64px; }
+  h2 { font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
+  .lead { margin-top: 6px; color: var(--t2); }
+  .tricks { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 18px; }
+  .tricks div { border: 1px solid var(--ln); border-radius: 14px; background: var(--card); padding: 14px 16px; }
+  .tricks b { font-size: 15px; font-weight: 600; }
+  .tricks p { margin-top: 4px; font-size: 13.5px; color: var(--t3); }
+  .langs { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .langs span { border: 1px solid var(--ln); border-radius: 8px; padding: 3px 9px; font-size: 13.5px; background: var(--card); color: var(--t2); }
+  .langs span.ph { color: var(--fg); border-color: var(--t3); }
+  pre { margin-top: 18px; padding: 18px 20px; border-radius: 14px; background: var(--l2); border: 1px solid var(--ln); overflow-x: auto; font-size: 13.5px; line-height: 1.7; }
+  pre .c { color: var(--t3); }
+
+  footer { margin-top: 72px; padding-top: 22px; border-top: 1px solid var(--ln); display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--t3); }
+  footer a { text-decoration: none; color: var(--t2); }
+  footer a:hover { color: var(--fg); }
+  .error { color: var(--t2); }
+
+  @media (max-width: 560px) {
+    .intro { padding-top: 32px; }
+    .intro p { font-size: 16.5px; }
+    textarea, .shown { font-size: 17px; }
+    .tools .count { margin-left: 0; width: 100%; }
+    th:nth-child(2), td:nth-child(2) { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <b>bantay</b>
+    <nav>
+      <a href="https://github.com/iancarlogv21/bantay">GitHub</a>
+      <a href="https://www.npmjs.com/package/bantay">npm</a>
+    </nav>
+  </header>
+
+  <div class="intro">
+    <h1>Catch what people try to slip past your filter.</h1>
+    <p>A free profanity filter for Tagalog, Cebuano and 22 more languages. It reads past numbers, symbols, spaces and look-alike letters, and leaves everyday words alone. Try it below: nothing you type leaves your browser.</p>
+    <div class="install"><code id="cmd">npm install bantay</code><button class="copy" type="button" data-copy="npm install bantay">Copy</button></div>
+  </div>
+
+  <div class="box">
+    <textarea id="input" spellcheck="false" placeholder="Type or paste any message to check it…" aria-label="Text to check"></textarea>
+    <div class="tools">
+      <label><input type="checkbox" id="keepFirst"> Keep the first letter</label>
+      <label><input type="checkbox" id="contacts" checked> Find phone numbers and emails</label>
+      <span class="count mono" id="timing"></span>
+    </div>
+    <div class="result" aria-live="polite">
+      <div class="verdict" id="verdict"><i></i>Loading…</div>
+      <div class="shown" id="shown"></div>
+      <div class="masked" id="masked" hidden><b>Censored</b><span></span></div>
+      <table id="table" hidden>
+        <thead><tr><th>Found</th><th>Language</th><th>Kind</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <section>
+    <h2>The tricks it reads past</h2>
+    <p class="lead">Before matching, every word is cleaned up the way a person would read it.</p>
+    <div class="tricks">
+      <div><b>Numbers and symbols</b><p>Digits and symbols typed in place of letters</p></div>
+      <div><b>Broken-up words</b><p>Dots, dashes and spaces between the letters</p></div>
+      <div><b>Stretched words</b><p>The same letter typed many times</p></div>
+      <div><b>Filipino spelling</b><p>Common swaps such as o and u, e and i, k and c</p></div>
+      <div><b>Look-alike letters</b><p>Letters borrowed from other alphabets</p></div>
+      <div><b>Styled text</b><p>Full-width and bold or italic Unicode letters</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>24 languages</h2>
+    <p class="lead">Seven from the Philippines, seventeen from around the world.</p>
+    <div class="langs" id="langs"></div>
+  </section>
+
+  <section>
+    <h2>Use it in your app</h2>
+    <pre><code><span class="c">// npm install bantay</span>
+import { isClean, censor, check } from "bantay";
+
+isClean(message);         <span class="c">// false if it has an offensive word</span>
+censor(message);          <span class="c">// the same text with those words masked as ****</span>
+check(message).matches;   <span class="c">// each word found: language, kind and position</span></code></pre>
+  </section>
+
+  <footer>
+    <span>MIT license, no dependencies</span>
+    <a href="https://github.com/iancarlogv21/bantay#readme">Docs</a>
+    <a href="https://github.com/iancarlogv21/bantay/issues">Report a word</a>
+    <a href="https://www.npmjs.com/package/bantay">npm</a>
+  </footer>
+</main>
+
+<script type="module">
+const LANGS = {
+  tl: "Tagalog", ceb: "Cebuano", ilo: "Ilocano", pam: "Kapampangan", hil: "Hiligaynon", bik: "Bikol", cbk: "Chavacano",
+  en: "English", es: "Spanish", pt: "Portuguese", fr: "French", it: "Italian", de: "German", nl: "Dutch",
+  id: "Indonesian", hi: "Hindi", tr: "Turkish", vi: "Vietnamese", zh: "Chinese", ja: "Japanese", ko: "Korean",
+  th: "Thai", ar: "Arabic", ru: "Russian",
+};
+const PH = ["tl", "ceb", "ilo", "pam", "hil", "bik", "cbk"];
+const KINDS = { swear: "Swearing", insult: "Insult", sexual: "Sexual", slur: "Slur", threat: "Threat" };
+
+const $ = (id) => document.getElementById(id);
+$("langs").innerHTML = Object.entries(LANGS)
+  .map(([code, name]) => `<span class="${PH.includes(code) ? "ph" : ""}">${name}</span>`)
+  .join("");
+
+for (const b of document.querySelectorAll("[data-copy]")) {
+  b.addEventListener("click", async () => {
+    await navigator.clipboard?.writeText(b.dataset.copy);
+    b.textContent = "Copied";
+    setTimeout(() => (b.textContent = "Copy"), 1400);
+  });
+}
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+let lib;
+try {
+  lib = await import("https://cdn.jsdelivr.net/npm/bantay@0.1/+esm");
+  lib.check("warm up");
+} catch {
+  $("verdict").innerHTML = '<span class="error">Couldn\'t load bantay. Check your connection and refresh.</span>';
+}
+
+function render() {
+  if (!lib) return;
+  const text = $("input").value;
+  lib.check(text);
+  const t0 = performance.now();
+  const { matches } = lib.check(text);
+  const contacts = $("contacts").checked ? lib.findContacts(text) : [];
+  const ms = performance.now() - t0;
+  const masked = lib.censor(text, { keepFirst: $("keepFirst").checked });
+
+  const marks = [
+    ...matches.map((m) => ({ ...m, kind: "word" })),
+    ...contacts.map((c) => ({ ...c, type: c.kind, kind: "contact" })),
+  ].sort((a, b) => a.start - b.start);
+
+  let html = "";
+  let at = 0;
+  for (const m of marks) {
+    if (m.start < at) continue;
+    html += esc(text.slice(at, m.start));
+    const title = m.kind === "contact"
+      ? (m.type === "email" ? "Email" : "Phone number")
+      : `${LANGS[m.language] ?? m.language}, ${KINDS[m.category] ?? m.category}`;
+    html += `<mark class="${m.kind === "contact" ? "contact" : ""}" title="${esc(title)}">${esc(text.slice(m.start, m.end))}</mark>`;
+    at = m.end;
+  }
+  html += esc(text.slice(at));
+  $("shown").innerHTML = text.trim() ? html : '<span class="empty">Words that would be blocked are marked here as you type.</span>';
+
+  const n = matches.length;
+  const bad = n > 0 || contacts.length > 0;
+  const parts = [];
+  if (n) parts.push(`${n} word${n > 1 ? "s" : ""}`);
+  if (contacts.length) parts.push(`${contacts.length} contact detail${contacts.length > 1 ? "s" : ""}`);
+  $("verdict").className = `verdict${bad ? " bad" : ""}`;
+  $("verdict").innerHTML = !text.trim()
+    ? "<i></i>Waiting for text"
+    : `<i></i>${bad ? "Caught" : "Clean"}${bad ? ` <span>${parts.join(" and ")}</span>` : ""}`;
+
+  $("masked").hidden = !n;
+  $("masked").querySelector("span").textContent = masked;
+
+  const rows = [
+    ...matches.map((m) => [text.slice(m.start, m.end), LANGS[m.language] ?? m.language, KINDS[m.category] ?? m.category, m.word.replace(/^[=*]|!$/g, "")]),
+    ...contacts.map((c) => [c.text, "", c.kind === "email" ? "Email" : "Phone number", ""]),
+  ];
+  $("table").hidden = !rows.length;
+  $("table").querySelector("tbody").innerHTML = rows
+    .map(([t, lang, kind, entry]) => `<tr><td>${esc(t)}${entry && entry !== t.toLowerCase() ? ` <span class="mono">${esc(entry)}</span>` : ""}</td><td>${esc(lang)}</td><td>${esc(kind)}</td></tr>`)
+    .join("");
+
+  $("timing").textContent = text.trim() ? `checked in ${ms < 1 ? ms.toFixed(2) : ms.toFixed(1)} ms` : "";
+}
+
+$("input").addEventListener("input", render);
+$("keepFirst").addEventListener("change", render);
+$("contacts").addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
