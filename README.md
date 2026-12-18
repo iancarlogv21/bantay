@@ -2,14 +2,66 @@
 
 [![npm](https://img.shields.io/npm/v/bantay)](https://www.npmjs.com/package/bantay) [![size](https://img.shields.io/bundlephobia/minzip/bantay)](https://bundlephobia.com/package/bantay) [![license](https://img.shields.io/npm/l/bantay)](LICENSE)
 
-Profanity filter made in the Philippines, for apps used anywhere. It knows Tagalog and six more Philippine languages, seventeen languages from around the world, and the ways people type around filters: `g4go`, `p.a.k@n.t.0.t`, `pu ta`, `ph0ta`, `cantot`, `gaaagooo`, `tanginamo`, letters swapped for look-alikes from other alphabets, invisible characters and emoji.
+A profanity filter for apps with Filipino users, and for apps used anywhere. bantay checks text that people type, such as chat messages, comments, usernames and reviews, and finds offensive words in Tagalog, Cebuano and five more Philippine languages, plus 17 languages from around the world.
 
-It is just as careful about what it leaves alone. "Gagawin", "bubong", "pukpok", "puto", "class", "keinginan", "merdeka" and "Phuket" are not flagged. Every word in the list has been run against word lists of English, Tagalog, Spanish, Portuguese, French, Italian, German, Dutch, Indonesian, Malay, Russian, Korean, Chinese, Thai, Arabic, Turkish and Vietnamese, and the tests hold it to that.
+People rarely type bad words plainly. bantay reads past the usual tricks: numbers and symbols in place of letters, dots and spaces between letters, stretched letters, spelling swaps common in Filipino typing, look-alike letters from other alphabets, and hidden characters. It is just as careful about what it leaves alone, so everyday words that contain a bad word inside them are not flagged.
 
-- No dependencies, small enough for the browser
-- Tells you where each word is, what language it is in and what kind it is
-- Works in the browser, Node, Bun, Deno and React Native
-- Typed, ESM and CommonJS
+- No dependencies, about 14 kB
+- Reports each word found, where it is, its language and its category
+- Also finds phone numbers and email addresses
+- Runs in the browser, Node.js, Bun, Deno and React Native
+- Written in TypeScript, ships ESM and CommonJS
+
+## Install
+
+```sh
+npm install bantay
+```
+
+Or with another package manager:
+
+```sh
+yarn add bantay
+pnpm add bantay
+bun add bantay
+deno add npm:bantay
+```
+
+Import it in your code:
+
+```ts
+import { isClean, censor, check } from "bantay";   // ESM / TypeScript
+const { isClean, censor, check } = require("bantay"); // CommonJS
+```
+
+Without a build step, load it in the browser from a CDN:
+
+```html
+<script type="module">
+  import { isClean } from "https://cdn.jsdelivr.net/npm/bantay/+esm";
+  console.log(isClean("Magandang umaga!")); // true
+</script>
+```
+
+## Use
+
+```ts
+import { isClean, check, censor } from "bantay";
+
+isClean("Gagawin ko bukas");      // true
+isClean("g4go ka talaga");        // false
+
+censor("Ang galing mo, gago!");   // "Ang galing mo, ****!"
+censor("putangina", { keepFirst: true }); // "p********"
+
+check("bobo mo, tangina").matches;
+// [
+//   { word: "=bobo", language: "tl", category: "insult", text: "bobo", start: 0, end: 4 },
+//   { word: "*tangina", language: "tl", category: "swear", text: "tangina", start: 9, end: 16 }
+// ]
+```
+
+`start` and `end` point into the text you passed, so you can underline or highlight the words yourself.
 
 ## Where to use it
 
@@ -45,32 +97,6 @@ const status = matches.some(m => m.category === "slur" || m.category === "threat
 ```
 
 Run it on the server for anything that matters. A check in the browser is fine for quick feedback while typing, but people can skip it.
-
-## Install
-
-```sh
-npm install bantay
-```
-
-## Use
-
-```ts
-import { isClean, check, censor } from "bantay";
-
-isClean("Gagawin ko bukas");      // true
-isClean("g4go ka talaga");        // false
-
-censor("Ang galing mo, gago!");   // "Ang galing mo, ****!"
-censor("putangina", { keepFirst: true }); // "p********"
-
-check("bobo mo, tangina").matches;
-// [
-//   { word: "=bobo", language: "tl", category: "insult", text: "bobo", start: 0, end: 4 },
-//   { word: "*tangina", language: "tl", category: "swear", text: "tangina", start: 9, end: 16 }
-// ]
-```
-
-`start` and `end` point into the text you passed, so you can underline or highlight the words yourself.
 
 ## Options
 
