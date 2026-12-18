@@ -144,7 +144,9 @@ export function createFilter(options: Options = {}) {
     .filter((e) => !options.languages || options.languages.includes(e.language))
     .filter((e) => !options.categories || options.categories.includes(e.category));
   const single = rules.filter((r) => !r.phrase);
+  const anySingle = new RegExp(single.map((r) => `(?:${r.pattern.source})`).join("|") || "(?!)");
   const phrases = rules.filter((r) => r.phrase);
+  const anyPhrase = new RegExp(phrases.map((r) => `(?:${r.pattern.source})`).join("|") || "(?!)");
   const allowed = new Set([...safe, ...(options.allow ?? [])].map(normalizeWord));
 
   function check(text: string): Result {
@@ -154,7 +156,7 @@ export function createFilter(options: Options = {}) {
       found.push({ word: rule.word, language: rule.language, category: rule.category, text: text.slice(start, end), start, end });
 
     for (const t of [...tokens, ...joinSpacedLetters(tokens), ...joinShortWords(tokens)]) {
-      if (allowed.has(t.norm) || !readable(t.norm)) continue;
+      if (allowed.has(t.norm) || !readable(t.norm) || !anySingle.test(t.norm)) continue;
       const rule = single.find((r) => !(t.accented && r.short) && r.pattern.test(t.norm));
       if (rule) add(rule, t.start, t.end);
     }
@@ -162,7 +164,7 @@ export function createFilter(options: Options = {}) {
       for (let n = 2; n <= MAX_PHRASE && i + n <= tokens.length; n++) {
         const run = tokens.slice(i, i + n);
         const joined = run.map((t) => t.norm).join(" ");
-        if (allowed.has(joined)) continue;
+        if (allowed.has(joined) || !anyPhrase.test(joined)) continue;
         const rule = phrases.find((r) => r.pattern.test(joined));
         if (rule) add(rule, run[0]!.start, run[n - 1]!.end);
       }
