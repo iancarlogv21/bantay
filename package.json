@@ -1,7 +1,7 @@
 {
   "name": "bantay",
   "version": "0.1.0",
-  "description": "Profanity filter for Filipino apps: Tagalog, Bisaya, Ilocano, Kapampangan and English, with Taglish and altered spellings.",
+  "description": "Profanity filter for chats, comments, usernames and reviews. Tagalog, Bisaya and 22 more languages, including altered spellings like g4go and p.a.k@n.t.0.t.",
   "keywords": [
     "profanity",
     "filter",
@@ -20,6 +20,8 @@
     "type": "git",
     "url": "git+https://github.com/iancarlogv21/bantay.git"
   },
+  "homepage": "https://github.com/iancarlogv21/bantay#readme",
+  "bugs": "https://github.com/iancarlogv21/bantay/issues",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
