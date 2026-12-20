@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>bantay: profanity filter for Tagalog, Cebuano and 22 more languages</title>
-<meta name="description" content="Try bantay in your browser: a free profanity filter for Tagalog, Cebuano and 22 more languages that also catches altered spellings.">
+<title>bantay: profanity filter for Tagalog, Cebuano and 25 more languages</title>
+<meta name="description" content="Try bantay in your browser: a free profanity filter for Tagalog, Cebuano and 25 more languages that also catches altered spellings.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181b'/%3E%3Cpath d='M9 11h14M9 16h9M9 21h11' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,7 +123,7 @@
 
   <div class="intro">
     <h1>Catch what people try to slip past your filter.</h1>
-    <p>A free profanity filter for Tagalog, Cebuano and 22 more languages. It reads past numbers, symbols, spaces and look-alike letters, and leaves everyday words alone. Try it below: nothing you type leaves your browser.</p>
+    <p>A free profanity filter for Tagalog, Cebuano and 25 more languages. It reads past numbers, symbols, spaces and look-alike letters, and leaves everyday words alone. Try it below: nothing you type leaves your browser.</p>
     <div class="install"><code id="cmd">npm install bantay</code><button class="copy" type="button" data-copy="npm install bantay">Copy</button></div>
   </div>
 
@@ -160,8 +160,8 @@
   </section>
 
   <section>
-    <h2>24 languages</h2>
-    <p class="lead">Seven from the Philippines, seventeen from around the world.</p>
+    <h2>27 languages</h2>
+    <p class="lead">Ten from the Philippines, seventeen from around the world. You can add words in any other language.</p>
     <div class="langs" id="langs"></div>
   </section>
 
@@ -186,11 +186,12 @@ check(message).matches;   <span class="c">// each word found: language, kind and
 <script type="module">
 const LANGS = {
   tl: "Tagalog", ceb: "Cebuano", ilo: "Ilocano", pam: "Kapampangan", hil: "Hiligaynon", bik: "Bikol", cbk: "Chavacano",
+  pag: "Pangasinan", war: "Waray", tsg: "Tausug",
   en: "English", es: "Spanish", pt: "Portuguese", fr: "French", it: "Italian", de: "German", nl: "Dutch",
   id: "Indonesian", hi: "Hindi", tr: "Turkish", vi: "Vietnamese", zh: "Chinese", ja: "Japanese", ko: "Korean",
   th: "Thai", ar: "Arabic", ru: "Russian",
 };
-const PH = ["tl", "ceb", "ilo", "pam", "hil", "bik", "cbk"];
+const PH = ["tl", "ceb", "ilo", "pam", "hil", "bik", "cbk", "pag", "war", "tsg"];
 const KINDS = { swear: "Swearing", insult: "Insult", sexual: "Sexual", slur: "Slur", threat: "Threat" };
 
 const $ = (id) => document.getElementById(id);
@@ -210,7 +211,7 @@ const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">"
 
 let lib;
 try {
-  lib = await import("https://cdn.jsdelivr.net/npm/bantay@0.1/+esm");
+  lib = await import("https://cdn.jsdelivr.net/npm/bantay@0.2/+esm");
   lib.check("warm up");
 } catch {
   $("verdict").innerHTML = '<span class="error">Couldn\'t load bantay. Check your connection and refresh.</span>';

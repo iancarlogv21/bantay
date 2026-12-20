@@ -1,7 +1,7 @@
 {
   "name": "bantay",
-  "version": "0.1.0",
-  "description": "Profanity filter for Filipino and global apps. Supports Tagalog, Cebuano and 22 more languages, and catches misspellings, number and symbol swaps, and look-alike characters. Zero dependencies.",
+  "version": "0.2.0",
+  "description": "Profanity filter for Filipino and global apps. Supports Tagalog, Cebuano and 25 more languages, and catches misspellings, number and symbol swaps, and look-alike characters. Zero dependencies.",
   "keywords": [
     "profanity",
     "filter",

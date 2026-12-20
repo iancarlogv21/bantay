@@ -1,5 +1,5 @@
 import { WILDCARD, isAccented, normalizeWord } from "./normalize";
-import { PHILIPPINE, safe, scriptWords, words as defaultWords, type Category, type Entry, type Language } from "./words";
+import { isPhilippine, safe, scriptWords, words as defaultWords, type Category, type Entry, type Language } from "./words";
 
 export interface Options {
   languages?: Language[];
@@ -35,7 +35,7 @@ const SAME_PH: Record<string, string[]> = {
 };
 
 function letters(word: string, language: Language, strict: boolean) {
-  const same = strict ? {} : PHILIPPINE.includes(language) ? SAME_PH : SAME;
+  const same = strict ? {} : isPhilippine(language) ? SAME_PH : SAME;
   return [...word]
     .map((c) => (c === " " ? " " : `(?:${[...(same[c] ?? [c]).map(escape), WILDCARD].join("|")})+`))
     .join("");
@@ -53,9 +53,9 @@ function toRule(entry: Entry): Rule {
   const strict = entry.word.endsWith("!");
   const plain = entry.word.slice(anywhere || exact ? 1 : 0, strict ? -1 : undefined);
   const body = letters(plain, entry.language, strict);
-  const endings = PHILIPPINE.includes(entry.language) ? ENDINGS : "";
+  const endings = isPhilippine(entry.language) ? ENDINGS : "";
   const pattern = anywhere ? new RegExp(body) : exact ? new RegExp(`^${body}${endings}$`) : new RegExp(`^${body}`);
-  const short = exact && plain.length <= 4 && !PHILIPPINE.includes(entry.language) && entry.language !== "vi";
+  const short = exact && plain.length <= 4 && !isPhilippine(entry.language) && entry.language !== "vi";
   return { ...entry, pattern, phrase: plain.includes(" "), short };
 }
 
@@ -64,6 +64,7 @@ interface Token {
   start: number;
   end: number;
   accented?: boolean;
+  number?: boolean;
 }
 
 const EDGES = /^[.,!?;:"'`()[\]{}<>~\-_…]+|[.,!?;:"'`()[\]{}<>~\-_…]+$/g;
@@ -77,7 +78,7 @@ function tokenize(text: string): Token[] {
     const norm = normalizeWord(core);
     if (!norm) continue;
     const start = m.index + lead;
-    tokens.push({ norm, start, end: start + core.length, accented: isAccented(core) });
+    tokens.push({ norm, start, end: start + core.length, accented: isAccented(core), number: !/[\p{L}\p{M}@$*#\p{Extended_Pictographic}]/u.test(core) });
   }
   return tokens;
 }
@@ -86,7 +87,7 @@ function joinSpacedLetters(tokens: Token[]): Token[] {
   const out: Token[] = [];
   let run: Token[] = [];
   const flush = () => {
-    if (run.length >= 3) out.push({ norm: run.map((t) => t.norm).join(""), start: run[0]!.start, end: run[run.length - 1]!.end });
+    if (run.length >= 3 && !run.every((t) => t.number)) out.push({ norm: run.map((t) => t.norm).join(""), start: run[0]!.start, end: run[run.length - 1]!.end });
     run = [];
   };
   for (const t of tokens) {
@@ -103,6 +104,7 @@ function joinShortWords(tokens: Token[]): Token[] {
     for (let n = 2; n <= 4 && i + n <= tokens.length; n++) {
       const run = tokens.slice(i, i + n);
       if (run.some((t) => t.norm.length > 3) || run.every((t) => t.norm.length === 1)) break;
+      if (run.every((t) => t.number)) continue;
       out.push({ norm: run.map((t) => t.norm).join(""), start: run[0]!.start, end: run[n - 1]!.end });
     }
   }
@@ -156,7 +158,7 @@ export function createFilter(options: Options = {}) {
       found.push({ word: rule.word, language: rule.language, category: rule.category, text: text.slice(start, end), start, end });
 
     for (const t of [...tokens, ...joinSpacedLetters(tokens), ...joinShortWords(tokens)]) {
-      if (allowed.has(t.norm) || !readable(t.norm) || !anySingle.test(t.norm)) continue;
+      if (t.number || allowed.has(t.norm) || !readable(t.norm) || !anySingle.test(t.norm)) continue;
       const rule = single.find((r) => !(t.accented && r.short) && r.pattern.test(t.norm));
       if (rule) add(rule, t.start, t.end);
     }

@@ -4,7 +4,7 @@
 
 **[Try it in your browser →](https://iancarlogv21.github.io/bantay/)**
 
-A profanity filter for apps with Filipino users, and for apps used anywhere. bantay checks text that people type, such as chat messages, comments, usernames and reviews, and finds offensive words in Tagalog, Cebuano and five more Philippine languages, plus 17 languages from around the world.
+A profanity filter for apps with Filipino users, and for apps used anywhere. bantay checks text that people type, such as chat messages, comments, usernames and reviews, and finds offensive words in Tagalog, Cebuano and eight more Philippine languages, plus 17 languages from around the world. You can add words in any other language too.
 
 People rarely type bad words plainly. bantay reads past the usual tricks: numbers and symbols in place of letters, dots and spaces between letters, stretched letters, spelling swaps common in Filipino typing, look-alike letters from other alphabets, and hidden characters. It is just as careful about what it leaves alone, so everyday words that contain a bad word inside them are not flagged.
 
@@ -128,9 +128,9 @@ filter.censor(text, { mask: "•" });
 | `hil` | Hiligaynon / Ilonggo | `it` | Italian |
 | `bik` | Bikol | `de` | German |
 | `cbk` | Chavacano | `nl` | Dutch |
-| | | `id` | Indonesian / Malay |
-| | | `hi` | Hindi (romanized) |
-| | | `tr` | Turkish |
+| `pag` | Pangasinan | `id` | Indonesian / Malay |
+| `war` | Waray | `hi` | Hindi (romanized) |
+| `tsg` | Tausug | `tr` | Turkish |
 | | | `vi` | Vietnamese |
 | | | `zh` | Chinese, characters and pinyin |
 | | | `ja` | Japanese |
@@ -146,6 +146,23 @@ filter.censor(text, { mask: "•" });
 | `sexual` | sexual words and body parts |
 | `slur` | slurs against a group of people |
 | `threat` | threats and telling someone to die |
+
+### Languages that are not on the list
+
+More than 170 languages are spoken in the Philippines, and most have no published list of offensive words, so bantay does not guess. Two things help with the rest:
+
+- Every message is checked against all the lists at once. Neighboring languages share many words, so `yawa` or `puta` is caught in a Masbatenyo or Kinaray-a message too.
+- You can add words in any language. Use its [ISO 639-3 code](https://iso639-3.sil.org/code_tables/639/data), and the same clean-up applies: number swaps, stretched letters, and the -ka and -mo endings.
+
+```ts
+const filter = createFilter({
+  add: [{ word: "=yourword", language: "mrw", category: "insult" }], // Maranao
+});
+
+filter.check("y0urword").matches[0].language; // "mrw"
+```
+
+Tagalog, Cebuano and English have the longest lists. The other Philippine languages are shorter, and Waray only has a first entry.
 
 ## How words are written
 
@@ -199,7 +216,7 @@ A word list can't read intent. "Gago" between friends and "gago" in an argument 
 
 ## Contributing
 
-Missing a word, or flagging one that is fine? Open an issue or a pull request with the word, the language, and an example sentence. For a word that is fine, add the sentence to `test/clean.test.ts`. Native speakers of the regional languages are especially welcome: Waray, Pangasinan, Maranao, Tausug and others are not covered yet.
+Missing a word, or flagging one that is fine? Open an issue or a pull request with the word, the language, and an example sentence. For a word that is fine, add the sentence to `test/clean.test.ts`. Native speakers of the regional languages are especially welcome: Waray, Bikol and Tausug need more words, and Maranao, Maguindanao and others are not covered yet.
 
 ```sh
 npm install

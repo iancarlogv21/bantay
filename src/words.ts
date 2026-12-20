@@ -1,11 +1,17 @@
 // "word" matches as a prefix, "=word" only whole (plus -ka/-mo/-ng), "*word" anywhere.
 // A trailing "!" keeps the spelling strict: no o/u, e/i or k/c swaps.
 
-export type Language =
-  | "tl" | "ceb" | "ilo" | "pam" | "hil" | "bik" | "cbk"
+export type KnownLanguage =
+  | "tl" | "ceb" | "ilo" | "pam" | "hil" | "bik" | "cbk" | "war" | "pag" | "tsg"
   | "en" | "es" | "pt" | "fr" | "it" | "de" | "nl" | "id" | "hi" | "tr" | "vi" | "zh" | "ja" | "ko" | "th" | "ar" | "ru";
 
-export const PHILIPPINE: Language[] = ["tl", "ceb", "ilo", "pam", "hil", "bik", "cbk"];
+// Any other code works too, for words added with the `add` option.
+export type Language = KnownLanguage | (string & {});
+
+const WORLD: Language[] = ["en", "es", "pt", "fr", "it", "de", "nl", "id", "hi", "tr", "vi", "zh", "ja", "ko", "th", "ar", "ru"];
+
+// Codes outside the list get the Philippine spelling rules.
+export const isPhilippine = (language: Language) => !WORLD.includes(language);
 export type Category = "swear" | "insult" | "sexual" | "slur" | "threat";
 
 export interface Entry {
@@ -58,7 +64,7 @@ const groups: [Language, Category, string[]][] = [
     "=bobo", "=bobong", "=bbo", "=bobita", "=bobito", "=boplaks", "=bopols", "=bopol", "kabobohan", "=tanga", "=tangang",
     "=tnga", "katangahan", "=tatanga tanga", "=engot", "kupal", "tarantado", "tarantada", "katarantaduhan", "bugok", "=bogok",
     "=gunggong", "=ungas", "siraulo", "=sira ulo", "=sira ang ulo", "=abnoy", "=shunga", "=hangal", "=inutil", "=hudas",
-    "=demonyo ka", "=hayop ka", "=hayup ka", "=bonak", "=tongak!", "=tukmol", "=ulaga", "=kumag", "=mangmang", "=ungog", "=timang",
+    "=demonyo ka", "=hayop ka", "=hayup ka", "=bonak", "=tongak!", "=tukmol", "=ulaga", "=kumag", "=mangmang", "=ungog", "=timang!",
     "=baliw ka", "=sinto sinto", "=sintu sinto", "=hampas lupa", "=patay gutom", "=pangit mo", "=panget mo",
     "=ang pangit ng mukha mo", "=ang panget ng mukha mo", "=baboy ka", "=unggoy ka", "=bastos ka", "=kadiri ka", "=epal ka",
     "=wala kang kwenta", "=wala kang silbi", "=wala kang utak", "=walang utak", "=stupid ka", "=ugly ka",
@@ -84,15 +90,42 @@ const groups: [Language, Category, string[]][] = [
   ["ceb", "insult", ["=buang ka", "=boang!", "=amaw", "=bugo ka", "=bogo ka", "=bayot"]],
   ["ceb", "sexual", ["=bilatan", "=oten", "=otin", "=lubot", "=iyuta", "=iyoton", "=iyuton", "=kaiyot", "=pisot"]],
   ["ceb", "sexual", ["=puday", "=iyotan"]],
-  ["ceb", "insult", ["=yawa ka"]],
+  ["ceb", "swear", [
+    "=yawa ka", "=patayng yawa", "=letseng yawa", "=nagkayawa yawa", "=bilat ina mo", "=bilat sa imong ina", "=bilat sa iyang ina",
+    "=bilatnanay", "=inatay", "=puta imo inahan", "=puta imong inahan",
+  ]],
+  ["ceb", "insult", [
+    "=buang kaayo", "=boang kaayo", "=danghag", "=piskat", "=irumbuang", "=bahog tiktik", "=bahog utin", "=bahog bilat", "=bahog buto",
+    "=baga kag nawng", "=bahu kag baba", "=bahu kag ilok", "=bahu kag lubot",
+  ]],
+  ["ceb", "sexual", ["=lulu nimo", "=lusu nimo", "=luslos nimo", "=mantsupaay", "=pamayot"]],
+  ["ceb", "slur", ["=muklo", "=bisayawa"]],
+  ["ceb", "threat", ["=lipakan ka unta"]],
   ["ilo", "swear", [
     "=ukinam", "=ukinnam", "=ukininam", "=ukinana", "=okinam", "=okinnam", "=okininam", "=okinana", "=ukinayo", "=ukinnayo",
   ]],
-  ["ilo", "insult", ["=bagtit", "=nagbagtit", "=kabagtit"]],
-  ["pam", "insult", ["=murit ka", "=mulala ka", "=mulala"]],
+  ["ilo", "swear", ["=uki ni ina", "=uki ni inam", "=ukin ina", "=ukina!", "=ukinna!", "=iyot ni ina", "=ukis ti saba"]],
+  ["ilo", "insult", ["=bagtit", "=nagbagtit", "=kabagtit", "=murtit", "=mauyong", "=ammangaw", "=tabbed ka"]],
+  ["pam", "swear", ["=taksiapu", "=taksyapu", "=taksiyapu"]],
+  ["pam", "insult", ["=murit!", "=muret!", "=murit ka", "=mulala ka", "=mulala"]],
   ["hil", "swear", ["=yudiputa", "=yodiputa", "=yudipota", "=yodipota", "=yudeputa"]],
   ["hil", "insult", ["=gaga ka", "=tonto!", "=tonta!"]],
+  ["bik", "swear", ["=buray ni ina mo"]],
+  ["bik", "insult", ["=dangag", "=patal"]],
   ["bik", "sexual", ["=buray", "=utin"]],
+  ["war", "insult", ["=lurong!", "=lurong ka"]],
+  ["pag", "swear", [
+    "=baoninam", "=baoninam animal", "=baukitim", "=baom!", "=baom ya abuti", "=baom ya abuti buti", "=anac na lasi", "=anak na lasi",
+  ]],
+  ["pag", "insult", [
+    "=agka ambaing", "=agca ambaing", "=angapoy baing mo", "=anggapoy baing mo", "=makapal so lupam", "=ayep ka", "=asagapet ka",
+    "=magantil", "=atapis!",
+  ]],
+  ["pag", "sexual", ["=uten mo", "=uten mon alusi", "=paltak mo", "=paltakmo"]],
+  ["pag", "threat", ["=naragas ka la", "=nakirmatan ka kumon"]],
+  ["tsg", "insult", ["=dupang!", "=baisan kaw"]],
+  ["tsg", "sexual", ["=jiyubul", "=nagkangug", "=nag iyut", "=naglalasi"]],
+  ["tsg", "threat", ["=miyatay kaw", "=nasalak kaw", "=nabugtang kaw", "=nalaglag kaw"]],
   ["cbk", "swear", ["=ijo de puta", "carajo", "caraho"]],
   ["cbk", "insult", ["=kabron", "=pendeho"]],
 
@@ -161,5 +194,5 @@ export const words: Entry[] = groups.flatMap(([language, category, list]) =>
 );
 
 export const safe = [
-  "bubo", "bubong", "puto", "kunti", "konti", "tai", "tangga", "bayuot", "unggas", "tonggak", "gagang", "kicking", "pussycat", "pussycats", "poke", "pokes", "poked", "poking",
+  "bubo", "bubong", "puto", "kunti", "konti", "tai", "tangga", "bayuot", "unggas", "tonggak", "gagang", "kicking", "kantutay", "pussycat", "pussycats", "poke", "pokes", "poked", "poking",
 ];

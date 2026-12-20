@@ -75,6 +75,24 @@ describe("leaves everyday Bisaya alone", () => {
   it.each(bisaya.slice(0, -1))("%s", (text) => expect(check(text).matches).toEqual([]));
 });
 
+describe("leaves numbers alone", () => {
+  it.each(["Population: 742,443", "Php 6,600 a month", "We won 99-0", "Call 8008 or 5311", "Room 6 6 0", "2,443 pesos"])("%s", (text) =>
+    expect(check(text).matches).toEqual([]));
+
+  it("but still reads numbers mixed into a word", () => {
+    for (const text of ["g4g0", "b0b0", "p 0 t 4", "t4nga"]) expect(check(text).clean).toBe(false);
+  });
+});
+
+describe("leaves other Philippine languages alone", () => {
+  it.each([
+    "An temang napili para sa pista", "Ang kantutay ay isang halaman", "Kayat ko ti mangan", "Naimbag a bigat kadakayo amin",
+    "Mayap a abak keko ngan", "Maupay nga aga ha iyo ngatanan", "Masantos ya kabuasan ed sikayon amin", "Marhay na aga saindo gabos",
+    "Maayong aga sa inyo tanan", "Magsukul tuud", "Mapiya kapipita rukano", "Ang okina ay isang titik", "Boring ang palabas",
+    "Open a tabbed window", "Jalan lorong itu sempit",
+  ])("%s", (text) => expect(check(text).matches).toEqual([]));
+});
+
 describe("leaves everyday English alone", () => {
   it.each(english)("%s", (text) => expect(check(text).matches).toEqual([]));
 });

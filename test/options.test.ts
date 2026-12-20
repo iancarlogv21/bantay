@@ -26,6 +26,12 @@ describe("options", () => {
     });
   });
 
+  it("takes words in any other language", () => {
+    const filter = createFilter({ add: [{ word: "=sample", language: "mrw", category: "insult" }] });
+    expect(filter.check("s4mpl3ka").matches[0]).toMatchObject({ language: "mrw", text: "s4mpl3ka" });
+    expect(isClean("sample", { languages: ["mrw"] })).toBe(true);
+  });
+
   it("a filter made once can be used many times", () => {
     const filter = createFilter({ languages: ["tl"] });
     expect(filter.isClean("gago")).toBe(false);
@@ -43,7 +49,7 @@ describe("word list", () => {
   it("covers every language", () => {
     const languages = new Set([...words, ...scriptWords].map((w) => w.language));
     expect([...languages].sort()).toEqual(
-      ["ar", "bik", "cbk", "ceb", "de", "en", "es", "fr", "hi", "hil", "id", "ilo", "it", "ja", "ko", "nl", "pam", "pt", "ru", "th", "tl", "tr", "vi", "zh"]
+      ["ar", "bik", "cbk", "ceb", "de", "en", "es", "fr", "hi", "hil", "id", "ilo", "it", "ja", "ko", "nl", "pag", "pam", "pt", "ru", "th", "tl", "tr", "tsg", "vi", "war", "zh"]
     );
   });
 });

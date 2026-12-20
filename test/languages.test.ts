@@ -5,6 +5,9 @@ describe("Philippine languages", () => {
   it.each([
     ["ceb", "puday"], ["ceb", "yawa ka"], ["ilo", "ukinnam"], ["ilo", "bagtit"], ["pam", "mulala"],
     ["hil", "yudiputa"], ["bik", "buray"], ["cbk", "kabron"],
+    ["ceb", "bilat ina mo"], ["ceb", "danghag"], ["ilo", "ukin ina"], ["ilo", "murtit"], ["pam", "taksiapu"], ["pam", "murit"],
+    ["bik", "dangag"], ["war", "lurong ka"], ["pag", "baoninam"], ["pag", "b4oninam!"], ["pag", "uten mo"], ["tsg", "dupang"],
+    ["tsg", "miyatay kaw"],
   ])("%s: %s", (language, text) => expect(check(text).matches[0]?.language).toBe(language));
 });
 
